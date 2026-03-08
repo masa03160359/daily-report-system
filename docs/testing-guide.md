@@ -17,14 +17,14 @@
 
 ### 使用ライブラリ
 
-| ライブラリ | 用途 |
-|----------|------|
-| **Vitest** | テストランナー（Jest互換の高速テストフレームワーク） |
-| **@testing-library/react** | Reactコンポーネントのテスト |
-| **@testing-library/user-event** | ユーザーインタラクションのシミュレーション |
-| **@testing-library/jest-dom** | カスタムマッチャー（toBeInTheDocumentなど） |
-| **MSW** | APIモック（Mock Service Worker） |
-| **jsdom** | ブラウザ環境のシミュレーション |
+| ライブラリ                      | 用途                                                 |
+| ------------------------------- | ---------------------------------------------------- |
+| **Vitest**                      | テストランナー（Jest互換の高速テストフレームワーク） |
+| **@testing-library/react**      | Reactコンポーネントのテスト                          |
+| **@testing-library/user-event** | ユーザーインタラクションのシミュレーション           |
+| **@testing-library/jest-dom**   | カスタムマッチャー（toBeInTheDocumentなど）          |
+| **MSW**                         | APIモック（Mock Service Worker）                     |
+| **jsdom**                       | ブラウザ環境のシミュレーション                       |
 
 ---
 
@@ -177,9 +177,9 @@ describe("テスト対象の名前", () => {
 
 ```typescript
 // 値の比較
-expect(value).toBe(5);                    // 厳密等価（===）
-expect(value).toEqual({ a: 1, b: 2 });   // 深い等価
-expect(value).not.toBe(10);               // 否定
+expect(value).toBe(5); // 厳密等価（===）
+expect(value).toEqual({ a: 1, b: 2 }); // 深い等価
+expect(value).not.toBe(10); // 否定
 
 // 真偽値
 expect(value).toBeTruthy();
@@ -191,7 +191,7 @@ expect(value).toBeDefined();
 // 数値
 expect(value).toBeGreaterThan(5);
 expect(value).toBeLessThan(10);
-expect(value).toBeCloseTo(0.3, 5);       // 浮動小数点の比較
+expect(value).toBeCloseTo(0.3, 5); // 浮動小数点の比較
 
 // 文字列
 expect(text).toContain("substring");
@@ -301,10 +301,7 @@ it("should handle error response", async () => {
   // このテストのみエラーレスポンスを返す
   server.use(
     http.get("/api/users", () => {
-      return HttpResponse.json(
-        { error: "Server error" },
-        { status: 500 }
-      );
+      return HttpResponse.json({ error: "Server error" }, { status: 500 });
     })
   );
 
@@ -373,12 +370,12 @@ open coverage/index.html
 
 ### カバレッジ目標
 
-| 指標 | 目標 |
-|------|------|
-| 文（Statements） | 80%以上 |
-| 分岐（Branches） | 75%以上 |
+| 指標              | 目標    |
+| ----------------- | ------- |
+| 文（Statements）  | 80%以上 |
+| 分岐（Branches）  | 75%以上 |
 | 関数（Functions） | 80%以上 |
-| 行（Lines） | 80%以上 |
+| 行（Lines）       | 80%以上 |
 
 ### カバレッジ除外設定
 
