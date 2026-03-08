@@ -37,7 +37,7 @@
     {
       "files": ["**/__tests__/**/*", "**/*.test.ts", "**/*.test.tsx"],
       "env": {
-        "vitest-globals/env": true
+        "jest": true
       }
     }
   ]

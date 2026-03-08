@@ -9,9 +9,7 @@ describe("Reports API", () => {
 
   describe("GET /api/reports", () => {
     it("should return list of reports with pagination", async () => {
-      const response = await fetch(
-        `${baseUrl}/reports?page=1&limit=20`
-      );
+      const response = await fetch(`${baseUrl}/reports?page=1&limit=20`);
       const data = await response.json();
 
       expect(response.status).toBe(200);
