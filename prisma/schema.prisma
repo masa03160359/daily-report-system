@@ -1,0 +1,114 @@
+// This is your Prisma schema file for 営業日報システム (Sales Daily Report System)
+// Reference: @docs/table_definitions.md, @docs/er_diagram.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Sales（営業マスタ） - 営業担当者の基本情報と認証情報を管理するテーブル
+model Sales {
+  salesId      Int      @id @default(autoincrement()) @map("sales_id")
+  salesName    String   @map("sales_name") @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  department   String   @db.VarChar(100)
+  position     String?  @db.VarChar(100)
+  isManager    Boolean  @default(false) @map("is_manager")
+  isActive     Boolean  @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  dailyReports DailyReport[]
+  comments     Comment[]
+
+  @@index([email])
+  @@index([department, isActive], name: "idx_sales_department_active")
+  @@map("sales")
+}
+
+// 2. Customer（顧客マスタ） - 顧客の基本情報を管理するテーブル
+model Customer {
+  customerId   Int      @id @default(autoincrement()) @map("customer_id")
+  customerName String   @map("customer_name") @db.VarChar(100)
+  companyName  String   @map("company_name") @db.VarChar(200)
+  address      String?  @db.VarChar(255)
+  phone        String?  @db.VarChar(20)
+  email        String?  @db.VarChar(255)
+  industry     String?  @db.VarChar(100)
+  memo         String?  @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  visitRecords VisitRecord[]
+
+  @@index([customerName, isActive], name: "idx_customer_name_active")
+  @@index([companyName, isActive], name: "idx_customer_company_active")
+  @@index([industry, isActive], name: "idx_customer_industry_active")
+  @@map("customer")
+}
+
+// 3. DailyReport（日報） - 営業担当者の日報を管理するテーブル
+model DailyReport {
+  reportId    Int      @id @default(autoincrement()) @map("report_id")
+  salesId     Int      @map("sales_id")
+  reportDate  DateTime @map("report_date") @db.Date
+  problem     String?  @db.Text
+  plan        String?  @db.Text
+  status      String   @default("draft") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  sales        Sales         @relation(fields: [salesId], references: [salesId])
+  visitRecords VisitRecord[]
+  comments     Comment[]
+
+  @@unique([salesId, reportDate], name: "unique_sales_date")
+  @@index([salesId, reportDate], name: "idx_report_sales_date")
+  @@index([reportDate, status], name: "idx_report_date_status")
+  @@map("daily_report")
+}
+
+// 4. VisitRecord（訪問記録） - 日報に紐づく顧客訪問記録を管理するテーブル
+model VisitRecord {
+  visitId      Int      @id @default(autoincrement()) @map("visit_id")
+  reportId     Int      @map("report_id")
+  customerId   Int      @map("customer_id")
+  visitContent String   @map("visit_content") @db.Text
+  visitTime    DateTime @map("visit_time") @db.Time
+  orderNumber  Int      @default(0) @map("order_number")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  dailyReport DailyReport @relation(fields: [reportId], references: [reportId], onDelete: Cascade)
+  customer    Customer    @relation(fields: [customerId], references: [customerId])
+
+  @@index([reportId], name: "idx_visit_report")
+  @@index([customerId], name: "idx_visit_customer")
+  @@map("visit_record")
+}
+
+// 5. Comment（コメント） - 日報に対する上長からのコメントを管理するテーブル
+model Comment {
+  commentId      Int      @id @default(autoincrement()) @map("comment_id")
+  reportId       Int      @map("report_id")
+  salesId        Int      @map("sales_id")
+  commentContent String   @map("comment_content") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  dailyReport DailyReport @relation(fields: [reportId], references: [reportId], onDelete: Cascade)
+  sales       Sales       @relation(fields: [salesId], references: [salesId])
+
+  @@index([reportId, createdAt], name: "idx_comment_report_created")
+  @@map("comment")
+}
